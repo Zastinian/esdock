@@ -4,7 +4,12 @@ LABEL author="Zastinian" maintainer="contact@hedystia.com"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get  update \
+RUN sed -i \
+        -e 's|deb.debian.org|archive.debian.org|g' \
+        -e 's|security.debian.org|archive.debian.org|g' \
+        /etc/apt/sources.list \
+    && printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99no-check-valid-until \
+    && apt-get update \
     && apt-get install -y --no-install-recommends python3 ca-certificates build-essential iproute2 libtool tar curl xz-utils bash git \
     && rm -rf /var/lib/apt/lists/*
 
