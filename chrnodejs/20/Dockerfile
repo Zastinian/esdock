@@ -31,8 +31,10 @@ RUN apt-get update \
         git \
     && ARCH="$(dpkg --print-architecture)" \
     && if [ "$ARCH" = "amd64" ]; then \
-        wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | apt-key add - \
-        && echo 'deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main' \
+        install -d /usr/share/keyrings \
+        && wget -qO - https://dl.google.com/linux/linux_signing_key.pub \
+            | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg \
+        && echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main' \
             > /etc/apt/sources.list.d/google-chrome.list \
         && apt-get update \
         && apt-get install -y --no-install-recommends google-chrome-stable \
